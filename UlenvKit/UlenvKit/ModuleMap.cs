@@ -4,8 +4,8 @@ namespace Ulenv;
 
 public sealed class ModuleMap : Dictionary<Unique, object>, IModuleMap
 {
-    readonly HashSet<IAwakable> awakables = new();
-    readonly List<INotifiable> notifiables = new();
+    readonly HashSet<IAwakable> awakables;
+    readonly List<INotifiable> notifiables;
     static readonly List<IAwakable> lazy = new();
     IEnumerable<Unique> IModuleMap.Keys => Keys;
     IEnumerable<object> IModuleMap.Values => Values;
@@ -28,6 +28,17 @@ public sealed class ModuleMap : Dictionary<Unique, object>, IModuleMap
             return true;
         }
         value = default;
+        return false;
+    }
+    new public bool Remove(Unique key) => Remove(key, out _);
+    new public bool Remove(Unique key, out object value)
+    {
+        if (base.Remove(key, out value))
+        {
+            if (value is IAwakable a) awakables.Remove(a);
+            if (value is INotifiable n) notifiables.Remove(n);
+            return true;
+        }
         return false;
     }
     public void Awake()
@@ -60,5 +71,14 @@ public sealed class ModuleMap : Dictionary<Unique, object>, IModuleMap
             i++;
         }
     }
-    public ModuleMap() : base(new UniqueComparer()) { }
+    public ModuleMap() : base(new UniqueComparer())
+    {
+        awakables = new();
+        notifiables = new();
+    }
+    public ModuleMap(int capacity) : base(new UniqueComparer())
+    {
+        awakables = new(capacity);
+        notifiables = new(capacity);
+    }
 }
