@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Runtime.CompilerServices;
 using UnityEngine;
 
 namespace Ulenv
@@ -7,13 +6,14 @@ namespace Ulenv
 #if EXIST_REFMATA
     [RefMata.RefMatable]
 #endif
-    public sealed partial class SerialNobody : SerialComponent<SerialNobody>, IAwakable, IDisposable
+    public sealed partial class SerialNobody : SerialComponent<SerialNobody>, IAwakable, INotifiable, IDisposable
     {
         [SerializeReference, InterfaceField] INobodyResolvable resolvable = default;
+        bool IAwakable.Lazy => true;
+        bool INotifiable.Once => resolvable.Once;
         public override SerialNobody Value => this;
         void IAwakable.Awaken(IModuleMap moduleMap) => resolvable.Awaken(moduleMap);
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Notify() => resolvable.OnNotify();
+        public void Notify(IModuleMap moduleMap) => resolvable.Notify(moduleMap);
         public void Dispose() => resolvable.OnDestroy();
     }
 }
