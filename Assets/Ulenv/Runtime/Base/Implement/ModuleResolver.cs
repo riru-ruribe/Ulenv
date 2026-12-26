@@ -14,19 +14,21 @@ namespace Ulenv
 #endif
         [SerializeField] GameObject[] resolvables = default;
 
-        readonly List<ModuleScope> scopes = new();
+        List<ModuleScope> scopes;
 
         public void Resolve(IModuleMap moduleMap)
         {
-            for (int i = 0; i < resolvables.Length; i++)
+            scopes = new(resolvables.Length.FixedCapacity());
+            for (var i = 0; i < resolvables.Length; i++)
                 scopes.Add(moduleMap.Resolve(resolvables[i].GetComponent<IResolvable>()));
         }
 
         public void Dispose()
         {
-            for (int i = 0; i < scopes.Count; i++)
-                scopes[i].Dispose();
+            if (scopes == null) return;
+            for (var i = 0; i < scopes.Count; i++) scopes[i].Dispose();
             scopes.Clear();
+            scopes = null;
         }
 
         void OnDestroy() => Dispose();
