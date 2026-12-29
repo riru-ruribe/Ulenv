@@ -2,12 +2,11 @@
 
 namespace Ulenv;
 
-public readonly struct UniqueHelper<T>
+public readonly struct UniqueHelper<T>(ulong loop)
 {
     static readonly ulong count = typeof(T).ToSerialHash();
-    readonly ulong loop;
+    readonly ulong loop = loop;
     public readonly Unique Unique => new(count, loop);
-    public UniqueHelper(ulong loop) => this.loop = loop;
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static implicit operator Unique(UniqueHelper<T> x) => new(count, x.loop);
 }

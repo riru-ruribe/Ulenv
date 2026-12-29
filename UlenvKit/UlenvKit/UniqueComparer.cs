@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-
-namespace Ulenv;
+﻿namespace Ulenv;
 
 public sealed class UniqueComparer : IEqualityComparer<Unique>
 {

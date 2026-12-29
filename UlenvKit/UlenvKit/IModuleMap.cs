@@ -1,11 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using System.Diagnostics.CodeAnalysis;
 
 namespace Ulenv;
 
-/// <summary>
-/// 依存解決モデルです<br/>
-/// IReadOnlyDictionaryで持ち回すのが面倒なので抽象化します
-/// </summary>
 public interface IModuleMap
 {
     object this[Unique key] { get; set; }
@@ -14,8 +10,8 @@ public interface IModuleMap
     T Get<T>(Unique key);
     bool ContainsKey(Unique key);
     bool Remove(Unique key);
-    bool Remove(Unique key, out object value);
-    bool TryGetValue<T>(Unique key, out T value);
+    bool Remove(Unique key, [MaybeNullWhen(false)] out object value);
+    bool TryGetValue<T>(Unique key, [MaybeNullWhen(false)] out T value);
     void Awake();
     void Notify();
 }

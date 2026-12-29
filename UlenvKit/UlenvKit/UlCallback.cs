@@ -1,13 +1,12 @@
 ﻿using System.Runtime.CompilerServices;
-using System.Threading;
 
 namespace Ulenv;
 
-public unsafe readonly struct UlCallback
+public unsafe readonly struct UlCallback(object methodContainer, delegate*<object, object, int, void> dlg, CancellationToken ct)
 {
-    readonly object methodContainer;
-    readonly delegate*<object, object, int, void> dlg;
-    readonly CancellationToken ct;
+    readonly object methodContainer = methodContainer;
+    readonly delegate*<object, object, int, void> dlg = dlg;
+    readonly CancellationToken ct = ct;
     public bool IsValid
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -18,11 +17,5 @@ public unsafe readonly struct UlCallback
     {
         if (ct.IsCancellationRequested || methodContainer == null) return;
         dlg(methodContainer, args, code);
-    }
-    public UlCallback(object methodContainer, delegate*<object, object, int, void> dlg, CancellationToken ct)
-    {
-        this.methodContainer = methodContainer;
-        this.dlg = dlg;
-        this.ct = ct;
     }
 }

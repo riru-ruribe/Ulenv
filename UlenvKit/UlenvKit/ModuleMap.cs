@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+﻿using System.Diagnostics.CodeAnalysis;
 
 namespace Ulenv;
 
@@ -6,7 +6,7 @@ public sealed class ModuleMap : Dictionary<Unique, object>, IModuleMap
 {
     readonly HashSet<IAwakable> awakables;
     readonly List<INotifiable> notifiables;
-    static readonly List<IAwakable> lazy = new();
+    static readonly List<IAwakable> lazy = [];
     IEnumerable<Unique> IModuleMap.Keys => Keys;
     IEnumerable<object> IModuleMap.Values => Values;
     new public object this[Unique key]
@@ -20,7 +20,7 @@ public sealed class ModuleMap : Dictionary<Unique, object>, IModuleMap
         }
     }
     public T Get<T>(Unique key) => (T)base[key];
-    public bool TryGetValue<T>(Unique key, out T value)
+    public bool TryGetValue<T>(Unique key, [MaybeNullWhen(false)] out T value)
     {
         if (TryGetValue(key, out var obj))
         {
@@ -31,7 +31,7 @@ public sealed class ModuleMap : Dictionary<Unique, object>, IModuleMap
         return false;
     }
     new public bool Remove(Unique key) => Remove(key, out _);
-    new public bool Remove(Unique key, out object value)
+    new public bool Remove(Unique key, [MaybeNullWhen(false)] out object value)
     {
         if (base.Remove(key, out value))
         {
@@ -73,8 +73,8 @@ public sealed class ModuleMap : Dictionary<Unique, object>, IModuleMap
     }
     public ModuleMap() : base(new UniqueComparer())
     {
-        awakables = new();
-        notifiables = new();
+        awakables = [];
+        notifiables = [];
     }
     public ModuleMap(int capacity) : base(new UniqueComparer())
     {

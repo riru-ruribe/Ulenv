@@ -1,5 +1,4 @@
 ﻿#pragma warning disable IDE1006
-using System.Threading;
 
 namespace Ulenv;
 

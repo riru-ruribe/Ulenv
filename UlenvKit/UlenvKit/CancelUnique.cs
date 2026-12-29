@@ -1,6 +1,4 @@
-﻿using System.Threading;
-
-namespace Ulenv;
+﻿namespace Ulenv;
 
 public sealed class CancelUnique : ICancelUnique
 {

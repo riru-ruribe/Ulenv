@@ -1,7 +1,4 @@
-﻿#pragma warning disable IDE0079
-#pragma warning disable IDE0005
-using System;
-using System.Runtime.CompilerServices;
+﻿using System.Runtime.CompilerServices;
 
 namespace Ulenv;
 
@@ -19,5 +16,5 @@ public static class SerialHash
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static ulong ToSerialHash(this Type type) => Get(type.FullName);
+    public static ulong ToSerialHash(this Type type) => Get(type.FullName!);
 }

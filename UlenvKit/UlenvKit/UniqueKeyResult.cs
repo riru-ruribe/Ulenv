@@ -1,15 +1,8 @@
-﻿using System;
-
-namespace Ulenv;
+﻿namespace Ulenv;
 
 [Serializable]
-public struct UniqueKeyResult
+public struct UniqueKeyResult(SerialUnique unique, int index)
 {
-    public SerialUnique unique;
-    public int index;
-    public UniqueKeyResult(SerialUnique unique, int index)
-    {
-        this.unique = unique;
-        this.index = index;
-    }
+    public SerialUnique unique = unique;
+    public int index = index;
 }

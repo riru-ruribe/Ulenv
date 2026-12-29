@@ -1,12 +1,7 @@
 ﻿namespace Ulenv;
 
-public readonly struct NullableReference
+public readonly struct NullableReference(object target)
 {
-    public readonly bool Is;
-    public readonly object Target;
-    public NullableReference(object target)
-    {
-        Is = true;
-        Target = target;
-    }
+    public readonly bool Is = true;
+    public readonly object Target = target;
 }
