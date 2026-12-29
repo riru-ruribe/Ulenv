@@ -75,7 +75,8 @@ using Ulenv;
 {{(isNamespace ? $$"""namespace {{typeSymbol.ContainingNamespace}} {""" : "")}}
 {{accessibility}} partial {{typeNode.Keyword}} {{className}} : SResolvable
 {
-    public static Unique Unique => new({{count}}, {{loop}});
+    static Unique SResolvable.Unique => new({{count}}, {{loop}});
+    new public static Unique Unique => new({{count}}, {{loop}});
 }
 {{(isNamespace ? "}" : "")}}
 public static partial class ResolvableExtend
