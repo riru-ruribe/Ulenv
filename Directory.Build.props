@@ -1,0 +1,19 @@
+﻿<Project>
+  <PropertyGroup>
+    <_refmata Condition="Exists('$(MSBuildThisFileDirectory)Library/PackageCache')">$([System.IO.Directory]::GetDirectories('$(MSBuildThisFileDirectory)Library/PackageCache', 'riru.ruribe.refmata@*')[0])</_refmata>
+    <_clo Condition="Exists('$(MSBuildThisFileDirectory)Library/PackageCache')">$([System.IO.Directory]::GetDirectories('$(MSBuildThisFileDirectory)Library/PackageCache', 'riru.ruribe.colorobject@*')[0])</_clo>
+  </PropertyGroup>
+  <ItemGroup>
+    <Analyzer Include="Assets/Ulenv/Lib/KeyGenerator.dll" />
+    <Analyzer Include="Assets/Ulenv/Lib/ModuleResolvableGenerator.dll" />
+    <Analyzer Include="Assets/Ulenv/Lib/UlCallbackGenerator.dll" />
+    <Analyzer Include="Assets/Ulenv/Lib/UlObservableGenerator.dll" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(_refmata)' != ''">
+    <Analyzer Include="$(_refmata)/Lib/RefMataGenerator.dll" />
+    <Analyzer Include="$(_refmata)/Lib/StartupFlag.dll" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(_clo)' != ''">
+    <Analyzer Include="$(_clo)/Lib/ColorKeyGenerator.dll" />
+  </ItemGroup>
+</Project>
