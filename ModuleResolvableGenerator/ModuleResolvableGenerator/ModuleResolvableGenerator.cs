@@ -14,6 +14,7 @@ public sealed class ModuleResolvableGenerator : IIncrementalGenerator
     const string Ns = "Ulenv";
     const string Atr = "ModuleResolvableAttribute";
     const string AtrDisp = $"{Ns}.{Atr}";
+    const string IRsv = "Ulenv.IResolvable";
 
     readonly struct Diag(DiagnosticDescriptor desc, Location loc, string arg)
     {
@@ -35,12 +36,12 @@ public sealed class ModuleResolvableGenerator : IIncrementalGenerator
 
     readonly struct Node(string access, string keyword, string name, string qualified, string method,
         ulong count, ulong loop,
-        bool isStatic, bool isClass, bool hasAtr, bool extend,
+        bool isStatic, bool isClass, bool both, bool hasAtr, bool extend,
         ImmutableArray<Node> childs)
     {
         public readonly string Access = access, Keyword = keyword, Name = name, Qualified = qualified, Method = method;
         public readonly ulong Count = count, Loop = loop;
-        public readonly bool IsStatic = isStatic, IsClass = isClass, HasAtr = hasAtr, Extend = extend;
+        public readonly bool IsStatic = isStatic, IsClass = isClass, Both = both, HasAtr = hasAtr, Extend = extend;
         public readonly ImmutableArray<Node> Childs = childs;
     }
 
@@ -87,11 +88,11 @@ public sealed class ModuleResolvableGenerator : IIncrementalGenerator
             ? string.Empty
             : root.ContainingNamespace.ToDisplayString();
         var diags = new List<Diag>();
-        var build = BuildNode(root, root.Name, diags, ct);
+        var build = BuildNode(root, root.Name, false, diags, ct);
         return new Result(isRoot, symbol.Name, ns, build, diags.ToImmutableArray());
     }
 
-    static Node BuildNode(INamedTypeSymbol symbol, string name, List<Diag> diags, CancellationToken ct)
+    static Node BuildNode(INamedTypeSymbol symbol, string name, bool inner, List<Diag> diags, CancellationToken ct)
     {
         ulong loop = 0;
         bool isStatic = false, hasAtr = false;
@@ -126,8 +127,12 @@ public sealed class ModuleResolvableGenerator : IIncrementalGenerator
                 diags.Add(new Diag(DiagDesc.E0002, GetFirstLoc(member), member.Name));
                 continue;
             }
-            childs.Add(BuildNode(member, $"{name}_{member.Name}", diags, ct));
+            childs.Add(BuildNode(member, $"{name}_{member.Name}", true, diags, ct));
         }
+
+        var hash = inner
+            ? symbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
+            : symbol.ToDisplayString();
 
         return new Node(
              ToAccessibility(symbol),
@@ -135,10 +140,11 @@ public sealed class ModuleResolvableGenerator : IIncrementalGenerator
              symbol.Name,
              symbol.ToDisplayString(),
              name,
-             SerialHash.Get(symbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)),
+             SerialHash.Get(hash),
              loop,
              isStatic,
              symbol.TypeKind is TypeKind.Class,
+             isStatic && symbol.AllInterfaces.Any(x => x.ToDisplayString() == IRsv),
              hasAtr,
              hasAtr && symbol.DeclaredAccessibility is Accessibility.Public or Accessibility.Internal,
              childs.ToImmutable()
@@ -188,6 +194,7 @@ public sealed class ModuleResolvableGenerator : IIncrementalGenerator
                 sb.AppendLine($"{indent}    static Unique SResolvable.Unique => new({node.Count}, {node.Loop});");
                 if (node.IsClass) sb.AppendLine($"{indent}    public static Unique Unique => new({node.Count}, {node.Loop});");
                 else sb.AppendLine($"{indent}    new public static Unique Unique => new({node.Count}, {node.Loop});");
+                if (node.Both) sb.AppendLine($"{indent}    Unique IResolvable.Unique => new({node.Count}, {node.Loop});");
             }
             else
             {
