@@ -2,7 +2,7 @@
 
 namespace ModuleResolvableGenerator;
 
-public static class DiagnosticDescriptors
+public static class DiagDesc
 {
     const string Category = "Ulenv";
 
