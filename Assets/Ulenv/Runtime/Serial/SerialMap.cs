@@ -7,95 +7,94 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-namespace Ulenv
+namespace Ulenv;
+
+[CreateAssetMenu(menuName = "Ulenv/" + nameof(SerialMap), fileName = nameof(SerialMap))]
+public sealed class SerialMap : ScriptableObject
 {
-    [CreateAssetMenu(menuName = "Ulenv/" + nameof(SerialMap), fileName = nameof(SerialMap))]
-    public sealed class SerialMap : ScriptableObject
+    [Serializable]
+    public sealed class Unit : IEquatable<Unit>
     {
-        [Serializable]
-        public sealed class Unit : IEquatable<Unit>
+        public string Path;
+        public SerialUnique Unique;
+        public bool Equals(Unit other) => other != null && Path == other.Path && Unique == other.Unique;
+        public override bool Equals(object obj) => obj is Unit unit && Equals(unit);
+        public override int GetHashCode() => base.GetHashCode();
+    }
+
+    [SerializeField] internal List<Unit> units = default;
+
+    static SerialMap _asset;
+    internal static SerialMap Asset => _asset ??= AssetDatabase
+        .FindAssets($"t:{nameof(SerialMap)}")
+        .Select(AssetDatabase.GUIDToAssetPath)
+        .Select(AssetDatabase.LoadAssetAtPath<SerialMap>)
+        .FirstOrDefault();
+
+    internal static bool Staging;
+
+    internal static bool Any(string oldPath, SerialUnique unique)
+    {
+        if (Asset is not { } asset)
         {
-            public string Path;
-            public SerialUnique Unique;
-            public bool Equals(Unit other) => other != null &&
-                Path == other.Path &&
-                Unique == other.Unique;
-        }
-
-        [SerializeField] internal List<Unit> units = default;
-
-        static SerialMap _asset;
-        internal static SerialMap Asset => _asset ??= AssetDatabase
-            .FindAssets($"t:{nameof(SerialMap)}")
-            .Select(AssetDatabase.GUIDToAssetPath)
-            .Select(AssetDatabase.LoadAssetAtPath<SerialMap>)
-            .FirstOrDefault();
-
-        internal static bool Staging;
-
-        internal static bool Any(string oldPath, SerialUnique unique)
-        {
-            if (Asset is not { } asset)
-            {
-                Debug.LogWarning("not found 'SerialMap'.");
-                return false;
-            }
-            for (int i = 0; i < asset.units.Count; i++)
-                if (asset.units[i] is { } x && x.Path == oldPath)
-                    return x.Unique == unique;
+            Debug.LogWarning("not found 'SerialMap'.");
             return false;
         }
+        for (var i = 0; i < asset.units.Count; i++)
+            if (asset.units[i] is { } x && x.Path == oldPath)
+                return x.Unique == unique;
+        return false;
+    }
 
-        internal static void Replace(string oldPath, string newPath, SerialUnique unique)
+    internal static void Replace(string oldPath, string newPath, SerialUnique unique)
+    {
+        if (Asset is not { } asset)
         {
-            if (Asset is not { } asset)
-            {
-                Debug.LogWarning("not found 'SerialMap'.");
-                return;
-            }
-            if (!string.IsNullOrEmpty(oldPath))
-            {
-                for (int i = 0; i < asset.units.Count; i++)
-                {
-                    if (asset.units[i] is { } x && x.Path == oldPath)
-                    {
-                        x.Path = newPath;
-                        x.Unique = unique;
-                        EditorUtility.SetDirty(asset);
-                        return;
-                    }
-                }
-            }
-            var y = new Unit { Path = newPath, Unique = unique, };
-            if (asset.units.Contains(y)) return;
-            asset.units.Add(y);
-            EditorUtility.SetDirty(asset);
+            Debug.LogWarning("not found 'SerialMap'.");
+            return;
         }
-
-        internal static void Remove(string path)
+        if (!string.IsNullOrEmpty(oldPath))
         {
-            if (Asset is not { } asset)
+            for (var i = 0; i < asset.units.Count; i++)
             {
-                Debug.LogWarning("not found 'SerialMap'.");
-                return;
-            }
-            for (int i = 0; i < asset.units.Count; i++)
-            {
-                if (asset.units[i] is { } x && x.Path == path)
+                if (asset.units[i] is { } x && x.Path == oldPath)
                 {
-                    asset.units.RemoveAt(i);
+                    x.Path = newPath;
+                    x.Unique = unique;
                     EditorUtility.SetDirty(asset);
                     return;
                 }
             }
         }
+        var y = new Unit { Path = newPath, Unique = unique, };
+        if (asset.units.Contains(y)) return;
+        asset.units.Add(y);
+        EditorUtility.SetDirty(asset);
+    }
 
-        [InitializeOnLoadMethod]
-        static void OnLoad()
+    internal static void Remove(string path)
+    {
+        if (Asset is not { } asset)
         {
-            PrefabStage.prefabStageOpened += _ => Staging = true;
-            PrefabStage.prefabStageClosing += _ => Staging = false;
+            Debug.LogWarning("not found 'SerialMap'.");
+            return;
         }
+        for (var i = 0; i < asset.units.Count; i++)
+        {
+            if (asset.units[i] is { } x && x.Path == path)
+            {
+                asset.units.RemoveAt(i);
+                EditorUtility.SetDirty(asset);
+                return;
+            }
+        }
+    }
+
+    [InitializeOnLoadMethod]
+    static void OnLoad()
+    {
+        PrefabStage.prefabStageOpened += _ => Staging = true;
+        PrefabStage.prefabStageClosing += _ => Staging = false;
     }
 }
 #endif

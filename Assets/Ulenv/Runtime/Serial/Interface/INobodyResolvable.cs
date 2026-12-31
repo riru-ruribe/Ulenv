@@ -1,10 +1,9 @@
-﻿namespace Ulenv
+﻿namespace Ulenv;
+
+/// <summary>
+/// 自由記述型解決モデルです
+/// </summary>
+public interface INobodyResolvable : IAwakable, INotifiable
 {
-    /// <summary>
-    /// 自由記述型解決モデルです
-    /// </summary>
-    public interface INobodyResolvable : IAwakable, INotifiable
-    {
-        void OnDestroy();
-    }
+    void OnDestroy();
 }

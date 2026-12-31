@@ -1,17 +1,16 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
 
-namespace Ulenv
+namespace Ulenv;
+
+#if EXIST_REFMATA
+[RefMata.RefMatable]
+#endif
+sealed partial class SerialScrollRect : SerialComponent<ScrollRect>
 {
 #if EXIST_REFMATA
-    [RefMata.RefMatable]
+    [RefMata.RefMataMe]
 #endif
-    sealed partial class SerialScrollRect : SerialComponent<ScrollRect>
-    {
-#if EXIST_REFMATA
-        [RefMata.RefMataMe]
-#endif
-        [SerializeField] ScrollRect value = default;
-        public override ScrollRect Value => value;
-    }
+    [SerializeField] ScrollRect value = default;
+    public override ScrollRect Value => value;
 }

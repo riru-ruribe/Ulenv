@@ -2,15 +2,14 @@
 using System.Threading;
 using UnityEngine;
 
-namespace Ulenv
+namespace Ulenv;
+
+/// <summary>
+/// 'MonoBehaviour'抽象モデルです
+/// </summary>
+public interface IComponent
 {
-    /// <summary>
-    /// 'MonoBehaviour'抽象モデルです
-    /// </summary>
-    public interface IComponent
-    {
-        GameObject gameObject { get; }
-        Transform transform { get; }
-        CancellationToken destroyCancellationToken { get; }
-    }
+    GameObject gameObject { get; }
+    Transform transform { get; }
+    CancellationToken destroyCancellationToken { get; }
 }

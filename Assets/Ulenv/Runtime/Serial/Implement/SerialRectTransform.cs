@@ -1,16 +1,15 @@
 ﻿using UnityEngine;
 
-namespace Ulenv
+namespace Ulenv;
+
+#if EXIST_REFMATA
+[RefMata.RefMatable]
+#endif
+sealed partial class SerialRectTransform : SerialComponent<RectTransform>
 {
 #if EXIST_REFMATA
-    [RefMata.RefMatable]
+    [RefMata.RefMataMe]
 #endif
-    sealed partial class SerialRectTransform : SerialComponent<RectTransform>
-    {
-#if EXIST_REFMATA
-        [RefMata.RefMataMe]
-#endif
-        [SerializeField] RectTransform value = default;
-        public override RectTransform Value => value;
-    }
+    [SerializeField] RectTransform value = default;
+    public override RectTransform Value => value;
 }
