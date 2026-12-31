@@ -12,7 +12,7 @@ namespace ModuleResolvableGenerator;
 public sealed class ModuleResolvableGenerator : IIncrementalGenerator
 {
     const string Ns = "Ulenv";
-    const string Atr = "ModuleResolvableAttribute";
+    const string Atr = "UniqueGenAttribute";
     const string AtrDisp = $"{Ns}.{Atr}";
     const string IRsv = "Ulenv.IResolvable";
 

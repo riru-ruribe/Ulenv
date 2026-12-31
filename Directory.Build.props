@@ -6,6 +6,7 @@
   <ItemGroup>
     <Analyzer Include="Assets/Ulenv/Lib/KeyGenerator.dll" />
     <Analyzer Include="Assets/Ulenv/Lib/ModuleResolvableGenerator.dll" />
+    <Analyzer Include="Assets/Ulenv/Lib/ModuleResolverGenerator.dll" />
     <Analyzer Include="Assets/Ulenv/Lib/UlCallbackGenerator.dll" />
     <Analyzer Include="Assets/Ulenv/Lib/UlObservableGenerator.dll" />
   </ItemGroup>
