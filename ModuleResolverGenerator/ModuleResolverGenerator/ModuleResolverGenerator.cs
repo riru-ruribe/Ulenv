@@ -80,11 +80,15 @@ public sealed class ModuleResolverGenerator : IIncrementalGenerator
             {
                 if (atr?.AttributeClass?.ToDisplayString() == AtrFieldDisp)
                 {
-                    var rule = atr.ConstructorArguments.Length > 0
-                        ? atr.ConstructorArguments[0].Value!.ToString()
-                        : (member as IFieldSymbol)!.Type.Name;
                     sb.Append('\n');
-                    sb.Append($"        {member.Name} = moduleMap.{rule}();");
+                    if (atr.ConstructorArguments.Length > 0)
+                    {
+                        sb.Append($"        {member.Name} = moduleMap.{atr.ConstructorArguments[0].Value};");
+                    }
+                    else
+                    {
+                        sb.Append($"        {member.Name} = moduleMap.{(member as IFieldSymbol)!.Type.Name}();");
+                    }
                     break;
                 }
             }
