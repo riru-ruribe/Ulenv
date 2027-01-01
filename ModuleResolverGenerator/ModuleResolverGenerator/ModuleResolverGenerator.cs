@@ -87,7 +87,11 @@ public sealed class ModuleResolverGenerator : IIncrementalGenerator
                     }
                     else
                     {
-                        sb.Append($"        {member.Name} = moduleMap.{(member as IFieldSymbol)!.Type.Name}();");
+                        var f = (IFieldSymbol)member;
+                        sb.Append(f.Type.ToDisplayString() == Mod
+                            ? $"        this.{member.Name} = moduleMap;"
+                            : $"        {member.Name} = moduleMap.{f.Type.Name}();"
+                        );
                     }
                     break;
                 }
