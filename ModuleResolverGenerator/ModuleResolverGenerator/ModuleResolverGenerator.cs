@@ -108,16 +108,32 @@ public sealed class ModuleResolverGenerator : IIncrementalGenerator
 
         inUsings.Clear();
         outUsings.Clear();
-        outUsings.Add("Ulenv");
+        outUsings.Add("using Ulenv;");
         foreach (var ancestor in typeNode.Ancestors())
         {
             switch (ancestor)
             {
                 case BaseNamespaceDeclarationSyntax ns:
-                    foreach (var u in ns.Usings) inUsings.Add(u.Name.ToString());
+                    foreach (var u in ns.Usings)
+                    {
+                        if (u.Alias != null)
+                            inUsings.Add($"using {u.Alias.Name.Identifier.Text} = {u.Name};");
+                        else if (!u.StaticKeyword.IsKind(SyntaxKind.None))
+                            inUsings.Add($"using static {u.Name};");
+                        else
+                            inUsings.Add($"using {u.Name};");
+                    }
                     break;
                 case CompilationUnitSyntax unit:
-                    foreach (var u in unit.Usings) outUsings.Add(u.Name.ToString());
+                    foreach (var u in unit.Usings)
+                    {
+                        if (u.Alias != null)
+                            outUsings.Add($"using {u.Alias.Name.Identifier.Text} = {u.Name};");
+                        else if (!u.StaticKeyword.IsKind(SyntaxKind.None))
+                            outUsings.Add($"using static {u.Name};");
+                        else
+                            outUsings.Add($"using {u.Name};");
+                    }
                     break;
             }
         }
@@ -126,7 +142,7 @@ public sealed class ModuleResolverGenerator : IIncrementalGenerator
         if (outUsings.Count > 0)
         {
             pre.Append('\n');
-            pre.Append(string.Join("\n", outUsings.OrderBy(x => x).Select(x => $"using {x};")));
+            pre.Append(string.Join("\n", outUsings));
         }
         if (isNamespace)
         {
@@ -136,7 +152,7 @@ public sealed class ModuleResolverGenerator : IIncrementalGenerator
         if (inUsings.Count > 0)
         {
             pre.Append('\n');
-            pre.Append(string.Join("\n", inUsings.OrderBy(x => x).Select(x => $"using {x};")));
+            pre.Append(string.Join("\n", inUsings));
         }
 
         context.AddSource($"{className}.ModuleResolver.g.cs", $$"""
