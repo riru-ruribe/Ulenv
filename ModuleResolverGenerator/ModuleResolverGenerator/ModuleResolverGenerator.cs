@@ -13,6 +13,10 @@ public sealed class ModuleResolverGenerator : IIncrementalGenerator
     const string AtrDisp = $"{Ns}.{Atr}";
     const string AtrField = "FieldAwakeAttribute";
     const string AtrFieldDisp = $"{Ns}.{AtrField}";
+    const string AtrMethod = "MethodAwakeAttribute";
+    const string AtrMethodDisp = $"{Ns}.{AtrMethod}";
+    const string AtrFree = "FreeAwakeAttribute";
+    const string AtrFreeDisp = $"{Ns}.{AtrFree}";
     const string Mod = "Ulenv.IModuleMap";
     static readonly HashSet<string> inUsings = [], outUsings = [];
 
@@ -78,22 +82,31 @@ public sealed class ModuleResolverGenerator : IIncrementalGenerator
             }
             foreach (var atr in member.GetAttributes())
             {
-                if (atr?.AttributeClass?.ToDisplayString() == AtrFieldDisp)
+                switch (atr?.AttributeClass?.ToDisplayString())
                 {
-                    sb.Append('\n');
-                    if (atr.ConstructorArguments.Length > 0)
-                    {
-                        sb.Append($"        {member.Name} = moduleMap.{atr.ConstructorArguments[0].Value};");
-                    }
-                    else
-                    {
-                        var f = (IFieldSymbol)member;
-                        sb.Append(f.Type.ToDisplayString() == Mod
-                            ? $"        this.{member.Name} = moduleMap;"
-                            : $"        {member.Name} = moduleMap.{f.Type.Name}();"
-                        );
-                    }
-                    break;
+                    case AtrFieldDisp:
+                        sb.Append('\n');
+                        if (atr.ConstructorArguments.Length > 0)
+                        {
+                            sb.Append($"        {member.Name} = moduleMap.{atr.ConstructorArguments[0].Value};");
+                        }
+                        else
+                        {
+                            var f = (IFieldSymbol)member;
+                            sb.Append(f.Type.ToDisplayString() == Mod
+                                ? $"        this.{member.Name} = moduleMap;"
+                                : $"        {member.Name} = moduleMap.{f.Type.Name}();"
+                            );
+                        }
+                        break;
+                    case AtrMethodDisp:
+                        sb.Append('\n');
+                        sb.Append($"        {member.Name}.{atr.ConstructorArguments[0].Value};");
+                        break;
+                    case AtrFreeDisp:
+                        sb.Append('\n');
+                        sb.Append($"        {atr.ConstructorArguments[0].Value}");
+                        break;
                 }
             }
         }
@@ -183,13 +196,31 @@ internal sealed class {{Atr}} : Attribute
     public {{Atr}}(bool lazy, string additionalFunc) { }
 }
 /// <summary>
-/// auto resolve in <see cref="Ulenv.IAwakable.Awaken"/>.
+/// auto type resolve in <see cref="Ulenv.IAwakable.Awaken"/>.<br/>
+/// xxx = moduleMap.'rule';
 /// </summary>
 [AttributeUsage(AttributeTargets.Field, AllowMultiple = false)]
 internal sealed class {{AtrField}} : Attribute
 {
     public {{AtrField}}() { }
     public {{AtrField}}(string rule) { }
+}
+/// <summary>
+/// method resolve in <see cref="Ulenv.IAwakable.Awaken"/>.<br/>
+/// xxx.'rule';
+/// </summary>
+[AttributeUsage(AttributeTargets.Field, AllowMultiple = false)]
+internal sealed class {{AtrMethod}} : Attribute
+{
+    public {{AtrMethod}}(string rule) { }
+}
+/// <summary>
+/// free write resolve in <see cref="Ulenv.IAwakable.Awaken"/>.<br/>
+/// </summary>
+[AttributeUsage(AttributeTargets.Field, AllowMultiple = false)]
+internal sealed class {{AtrFree}} : Attribute
+{
+    public {{AtrFree}}(string rule) { }
 }
 """;
     }
