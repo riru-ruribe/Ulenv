@@ -119,6 +119,10 @@ public sealed class ModuleResolverGenerator : IIncrementalGenerator
 
         if (!string.IsNullOrEmpty(func))
         {
+            if (string.IsNullOrEmpty(args)) // 自身になかったら親を走査する
+            {
+                args = FromParent(typeSymbol, func);
+            }
             sb.Append('\n');
             sb.Append($"        {func}({args});");
         }
@@ -185,6 +189,27 @@ public sealed class ModuleResolverGenerator : IIncrementalGenerator
     }
 }
 """);
+    }
+
+    static string FromParent(INamedTypeSymbol symbol, string func)
+    {
+        for (var current = symbol.BaseType; current != null; current = current.BaseType)
+        {
+            foreach (var m in current.GetMembers().OfType<IMethodSymbol>())
+            {
+                if (m.MethodKind != MethodKind.Ordinary) continue;
+                if (m.DeclaredAccessibility <= Accessibility.Private) continue;
+                if (m.Name == func)
+                {
+                    if (m.Parameters.Length == 1 && m.Parameters[0].Type.ToDisplayString() == Mod)
+                    {
+                        return "moduleMap";
+                    }
+                    return string.Empty;
+                }
+            }
+        }
+        return string.Empty;
     }
 
     static string PostAtr()
