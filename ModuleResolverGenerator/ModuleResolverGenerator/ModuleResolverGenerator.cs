@@ -240,7 +240,7 @@ internal sealed class {{AtrField}} : Attribute
 /// method resolve in <see cref="Ulenv.IAwakable.Awaken"/>.<br/>
 /// xxx.'rule';
 /// </summary>
-[AttributeUsage(AttributeTargets.Field, AllowMultiple = false)]
+[AttributeUsage(AttributeTargets.Field, AllowMultiple = true)]
 internal sealed class {{AtrMethod}} : Attribute
 {
     public {{AtrMethod}}(string rule) { }
